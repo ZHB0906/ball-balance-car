@@ -1,0 +1,32 @@
+# 通用构建产物
+*.o
+*.obj
+*.d
+*.map
+*.lst
+*.su
+*.cyclo
+*.elf
+*.out
+*.bin
+*.hex
+*.axf
+*.crf
+*.dep
+*.htm
+*.lnp
+*.sct
+*.iex
+*.uvguix.*
+
+# 编译输出目录
+Debug/
+Release/
+build/
+
+# clangd 缓存
+.clangd/
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,35 @@
+/**
+ * @file main_task.c
+ * @brief 系统主任务与视觉数据分发
+ *
+ * @details 当前程序的主工作流程：
+ *
+ * 1. 上电初始化
+ *    - 将机器人和平衡状态设为停止；
+ *    - 将默认钢球位置设为ROI中心360像素；
+ *    - Balance_Init()初始化控制参数和运行变量；
+ *    - Balance_MotorStartupAndHome()配置并回零闭环步进电机。
+ *
+ * 2. 主循环（标称周期10ms）
+ *    - 从串口队列接收并解析K230视觉帧；
+ *    - 视觉超过200ms未更新时切换到BALANCE_STOP；
+ *    - 收到合法钢球X坐标时切换到BALANCE_KEEP_CENTER；
+ *    - 将上层状态同步给BalanceCtrl；
+ *    - 调用Balance_Run()完成钢球位置控制和步进电机位置命令。
+ *
+ * 3. 当前功能边界
+ *    - VISION_BALL_XY进入"保持中心"模式；
+ *    - BALANCE_MOVE_5CM和BALANCE_KEEP_ARBITRARY已在控制层定义，现通过按键接入；
+ *    - VISION_SAFE_ANGLE及未知视觉模式均按停止处理。
+ *
+ * 控制数据链：
+ * K230像素坐标 -> g_robot_cmd -> Balance_Run()
+ * -> 目标摆杆角度 -> 丝杆电机绝对位置。
+ */
+
+#include "main_task.h"
+#include "chassis.h"
+#include "vision.h"
+#include "servo.h"
+#include "pid_control.h"
+#include "gpio.h"
